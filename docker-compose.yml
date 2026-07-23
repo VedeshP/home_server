@@ -1,0 +1,55 @@
+services:
+  api:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      - TMDB_API_KEY=${TMDB_API_KEY}
+      - DATABASE_URL=sqlite+aiosqlite:////app/media/data/data.db
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./backend:/app                                    # live code reload
+      - ./server_data/db:/app/media/data                   # sqlite db + downloaded images
+      - ./server_data/raw_movies:/app/media/raw_movies:ro  # point this at D:\Movies if you like
+      - ./server_data/raw_series:/app/media/raw_series:ro
+      - ./server_data/transcoded_hls:/app/media/data/transcoded_hls
+    depends_on:
+      - redis
+
+  worker:
+    build: ./backend
+    command: celery -A app.worker.celery worker --loglevel=info
+    environment:
+      - TMDB_API_KEY=${TMDB_API_KEY}
+      - DATABASE_URL=sqlite+aiosqlite:////app/media/data/data.db
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      # MUST mirror the api service's volumes exactly - the worker reads/writes the same files
+      - ./backend:/app
+      - ./server_data/db:/app/media/data
+      - ./server_data/raw_movies:/app/media/raw_movies:ro
+      - ./server_data/raw_series:/app/media/raw_series:ro
+      - ./server_data/transcoded_hls:/app/media/data/transcoded_hls
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:8080"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./certs:/certs:ro
+      - ./server_data/transcoded_hls:/data/transcoded_hls:ro
+      - ./server_data/db/images:/data/images:ro
+      - ./server_data/raw_movies:/data/raw_movies:ro
+      - ./server_data/raw_series:/data/raw_series:ro
+    depends_on:
+      - api

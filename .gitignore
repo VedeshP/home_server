@@ -1,4 +1,9 @@
 # Byte-compiled / optimized / DLL files
+server_data/raw_movies
+server_data/raw_series
+server_data/transcoded_hls
+server_data/images
+
 __pycache__/
 *.py[codz]
 *$py.class

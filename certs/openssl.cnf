@@ -1,0 +1,21 @@
+[ req ]
+# No interactive prompts
+prompt = no
+# DN fields
+distinguished_name = req_distinguished_name
+# Extensions for the certificate
+x509_extensions = v3_req
+
+[ req_distinguished_name ]
+C  = US
+ST = State
+L  = City
+O  = HomeServer
+OU = Dev
+CN = 10.142.91.184
+
+[ v3_req ]
+subjectAltName = @alt_names
+
+[ alt_names ]
+IP.1 = 10.142.91.184
