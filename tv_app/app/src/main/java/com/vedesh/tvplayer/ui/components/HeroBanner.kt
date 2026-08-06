@@ -1,6 +1,8 @@
 package com.vedesh.tvplayer.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -191,13 +194,19 @@ fun HeroBanner(
                         focusedContentColor = Color.Black
                     )
                 ) {
-                    Text(
-                        text = if (media.isMovie) "▶  Play" else "▶  Play",
-                        style = TvTypography.titleMedium.copy(
-                            color = Color.Black,
-                            fontSize = 16.sp
+                    Box(modifier = Modifier.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onPlayClick
+                    )) {
+                        Text(
+                            text = if (media.isMovie) "▶  Play" else "▶  Play",
+                            style = TvTypography.titleMedium.copy(
+                                color = Color.Black,
+                                fontSize = 16.sp
+                            )
                         )
-                    )
+                    }
                 }
 
                 Button(
@@ -209,10 +218,16 @@ fun HeroBanner(
                         focusedContentColor = TextPrimary
                     )
                 ) {
-                    Text(
-                        text = "ⓘ  More Info",
-                        style = TvTypography.titleMedium.copy(fontSize = 16.sp)
-                    )
+                    Box(modifier = Modifier.clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDetailsClick
+                    )) {
+                        Text(
+                            text = "ⓘ  More Info",
+                            style = TvTypography.titleMedium.copy(fontSize = 16.sp)
+                        )
+                    }
                 }
             }
         }
