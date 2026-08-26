@@ -171,17 +171,18 @@ export const api = {
     return episodes.map(normalizeTMDBEpisode);
   },
 
-  bulkMapEpisodes: async (media_id: string, mappings: EpisodeMapping[]): Promise<void> => {
-    const mapping = mappings.reduce<Record<string, string>>((acc, mappingItem) => {
-      const season = String(mappingItem.season_number).padStart(2, '0');
-      const episode = String(mappingItem.episode_number).padStart(2, '0');
-      acc[`S${season}E${episode}`] = mappingItem.local_file_path;
-      return acc;
-    }, {});
+  bulkMapEpisodes: async (media_id: string, mappings: any[], direct: boolean): Promise<any> => {
+    // mappings format for the backend: {'S01E01': 'path/to/file.mkv'}
+    const mappingDict: Record<string, string> = {};
+    mappings.forEach(m => {
+      const s = String(m.season_number).padStart(2, '0');
+      const e = String(m.episode_number).padStart(2, '0');
+      mappingDict[`S${s}E${e}`] = m.local_file_path;
+    });
 
-    await request(`/admin/series/${media_id}/episodes/bulk-map`, {
+    return request<any>(`/admin/series/${media_id}/episodes/bulk-map`, {
       method: 'POST',
-      body: JSON.stringify({ mapping }),
+      body: JSON.stringify({ mapping: mappingDict, direct }),
     });
   },
 };

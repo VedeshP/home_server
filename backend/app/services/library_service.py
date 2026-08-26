@@ -36,8 +36,14 @@ async def get_media_or_404(db: AsyncSession, media_id: str) -> Media:
 
 # ---------------------------------------------------------------- tv side --
 async def get_home(db: AsyncSession) -> HomeResponse:
-    recent_result = await db.execute(select(Media).order_by(desc(Media.added_at)).limit(15))
+    recent_result = await db.execute(select(Media).order_by(desc(Media.added_at)).limit(10))
     recently_added = list(recent_result.scalars().all())
+
+    movies_result = await db.execute(select(Media).where(Media.type == "MOVIE").order_by(desc(Media.added_at)).limit(20))
+    movies = list(movies_result.scalars().all())
+
+    series_result = await db.execute(select(Media).where(Media.type == "SERIES").order_by(desc(Media.added_at)).limit(20))
+    series = list(series_result.scalars().all())
 
     progress_result = await db.execute(
         select(Media)
@@ -47,7 +53,12 @@ async def get_home(db: AsyncSession) -> HomeResponse:
     )
     continue_watching = list(progress_result.scalars().all())
 
-    return HomeResponse(recently_added=recently_added, continue_watching=continue_watching)
+    return HomeResponse(
+        recently_added=recently_added,
+        continue_watching=continue_watching,
+        movies=movies,
+        series=series
+    )
 
 
 async def search_local(db: AsyncSession, query: str) -> list[Media]:

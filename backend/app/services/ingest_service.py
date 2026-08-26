@@ -238,6 +238,7 @@ async def bulk_map_episodes(db: AsyncSession, media: Media, payload: BulkMapEpis
     await db.commit()
     for episode in created:
         await db.refresh(episode)
-        process_episode.delay(episode.id)
+        if not payload.direct:
+            process_episode.delay(episode.id)
 
     return created

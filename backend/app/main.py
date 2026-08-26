@@ -22,9 +22,44 @@ app.add_middleware(
 app.include_router(api_router, prefix="/api")
 
 
+import socket
+from zeroconf.asyncio import AsyncZeroconf, AsyncServiceInfo
+
+azc = None
+
+def get_local_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(('10.255.255.255', 1))
+        return s.getsockname()[0]
+    except Exception:
+        return '127.0.0.1'
+    finally:
+        s.close()
+
 @app.on_event("startup")
 async def on_startup():
+    global azc
     await init_db()
+    
+    # Start mDNS
+    azc = AsyncZeroconf()
+    ip = get_local_ip()
+    info = AsyncServiceInfo(
+        "_http._tcp.local.",
+        "HomeServer._http._tcp.local.",
+        addresses=[socket.inet_aton(ip)],
+        port=80,
+        server="homeserver.local."
+    )
+    await azc.async_register_service(info)
+
+@app.on_event("shutdown")
+async def on_shutdown():
+    global azc
+    if azc:
+        await azc.async_unregister_all_services()
+        await azc.async_close()
 
 
 @app.get("/")
@@ -42,3 +77,4 @@ async def get_image(filename: str):
         raise HTTPException(404, "image not found")
 
     return FileResponse(image_path)
+

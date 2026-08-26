@@ -20,6 +20,7 @@ export function EpisodeMapper() {
   // Maps episode id to file path
   const [paths, setPaths] = useState<Record<number, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [directPlay, setDirectPlay] = useState(false);
 
   useEffect(() => {
     api.listAvailableFiles('series')
@@ -94,7 +95,7 @@ export function EpisodeMapper() {
 
     setIsSubmitting(true);
     try {
-      await api.bulkMapEpisodes(media_id, mappings);
+      await api.bulkMapEpisodes(media_id, mappings, directPlay);
       toast.success(`Successfully mapped ${mappings.length} episodes`);
       navigate('/');
     } catch (error) {
@@ -196,6 +197,19 @@ export function EpisodeMapper() {
               ))}
             </div>
           </div>
+
+          <label className="flex items-center gap-3 cursor-pointer p-4 rounded-lg bg-zinc-950/50 border border-zinc-800/50">
+            <input
+              type="checkbox"
+              checked={directPlay}
+              onChange={(e) => setDirectPlay(e.target.checked)}
+              className="w-5 h-5 rounded border-zinc-700 text-indigo-600 focus:ring-indigo-500 bg-zinc-900"
+            />
+            <div>
+              <div className="font-medium text-zinc-200">Direct Play (Skip Transcoding)</div>
+              <div className="text-sm text-zinc-500">Check this if the MKVs are already optimized for the TV hardware.</div>
+            </div>
+          </label>
 
           <button
             onClick={handleBulkMap}

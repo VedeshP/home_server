@@ -82,6 +82,28 @@ fun HomeScreen(
                             )
                         }
                     }
+
+                    if (state.movies.isNotEmpty()) {
+                        item {
+                            MediaRow(
+                                title = "Movies",
+                                items = state.movies,
+                                getImageUrl = { viewModel.getImageUrl(it) },
+                                onMediaClick = onMediaClick
+                            )
+                        }
+                    }
+
+                    if (state.series.isNotEmpty()) {
+                        item {
+                            MediaRow(
+                                title = "TV Series",
+                                items = state.series,
+                                getImageUrl = { viewModel.getImageUrl(it) },
+                                onMediaClick = onMediaClick
+                            )
+                        }
+                    }
                 }
             }
         }

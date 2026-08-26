@@ -53,7 +53,12 @@ class MediaRepository {
     fun getVideoUrl(media: Media): String? {
         // 1. Direct raw file URL (preferred — VLC handles natively)
         media.filePath?.let { path ->
-            // The backend returns file_path like /app/media/raw_movies/...
+            if (path.startsWith("/storage/") || path.startsWith("/data/")) {
+                // This is the Mobile Server. Use the dedicated play endpoint.
+                return "${RetrofitClient.mediaBaseUrl}/media/${media.id}/play"
+            }
+            
+            // The backend returns file_path like /app/media/raw_series/...
             val urlPath = path
                 .replace("/app/media/raw_series/", "/raw/series/")
                 .replace("/app/media/raw_movies/", "/raw/movies/")
@@ -84,6 +89,11 @@ class MediaRepository {
     fun getEpisodeVideoUrl(episode: Episode): String? {
         // Episode raw file serving via nginx
         episode.filePath?.let { path ->
+            if (path.startsWith("/storage/") || path.startsWith("/data/")) {
+                // This is the Mobile Server. Use the dedicated play endpoint.
+                return "${RetrofitClient.mediaBaseUrl}/media/${episode.id}/play"
+            }
+            
             // file_path is like /app/media/raw_series/show/s01e01.mkv
             // Nginx expects /raw/series/show/s01e01.mkv
             val urlPath = path

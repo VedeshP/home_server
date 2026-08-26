@@ -26,3 +26,4 @@ class MapEpisodeRequest(BaseModel):
 class BulkMapEpisodesRequest(BaseModel):
     """file_path keyed by 'S{season}E{episode}', e.g. {'S01E01': 'D:/show/s01e01.mkv'}"""
     mapping: dict[str, str]
+    direct: bool = False

@@ -15,6 +15,8 @@ sealed class HomeUiState {
     data class Success(
         val recentlyAdded: List<Media>,
         val continueWatching: List<Media>,
+        val movies: List<Media>,
+        val series: List<Media>,
         val featuredMedia: Media? = null
     ) : HomeUiState()
     data class Error(val message: String) : HomeUiState()
@@ -38,11 +40,13 @@ class MainViewModel : ViewModel() {
             _uiState.value = HomeUiState.Loading
             repository.getHome().fold(
                 onSuccess = { homeResponse ->
-                    val featured = homeResponse.recentlyAdded.firstOrNull()
+                    val featured = homeResponse.recentlyAdded.firstOrNull() ?: homeResponse.movies.firstOrNull() ?: homeResponse.series.firstOrNull()
                     _focusedMedia.value = featured
                     _uiState.value = HomeUiState.Success(
                         recentlyAdded = homeResponse.recentlyAdded,
                         continueWatching = homeResponse.continueWatching,
+                        movies = homeResponse.movies,
+                        series = homeResponse.series,
                         featuredMedia = featured
                     )
                 },
