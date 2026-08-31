@@ -26,6 +26,29 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
     private val _ingestStatus = MutableStateFlow<String?>(null)
     val ingestStatus: StateFlow<String?> = _ingestStatus
 
+    private val _ingestedMedia = MutableStateFlow<List<com.vedesh.mobileserver.data.local.MediaEntity>>(emptyList())
+    val ingestedMedia: StateFlow<List<com.vedesh.mobileserver.data.local.MediaEntity>> = _ingestedMedia
+
+    fun loadIngestedMedia() {
+        viewModelScope.launch {
+            _ingestedMedia.value = mediaDao.getAllMedia()
+        }
+    }
+    
+    fun deleteMedia(id: String) {
+        viewModelScope.launch {
+            mediaDao.deleteMedia(id)
+            loadIngestedMedia()
+        }
+    }
+
+    fun updateMedia(media: com.vedesh.mobileserver.data.local.MediaEntity) {
+        viewModelScope.launch {
+            mediaDao.insertMedia(media) // REPLACE acts as update
+            loadIngestedMedia()
+        }
+    }
+
     fun saveApiKey(key: String) {
         settingsManager.setTmdbApiKey(key)
         _tmdbApiKey.value = key

@@ -47,3 +47,16 @@ data class MediaDetailsResponse(
     val media: MediaDto,
     val episodes: List<EpisodeDto>? = null
 )
+
+@Serializable
+data class ProgressUpdateDto(
+    @SerialName("media_id") val mediaId: String? = null,
+    @SerialName("episode_id") val episodeId: String? = null,
+    @SerialName("progress_sec") val progressSec: Float = 0f,
+    @SerialName("duration_sec") val durationSec: Float = 0f
+)
+
+@Serializable
+data class ProgressResponseDto(
+    val status: String
+)
